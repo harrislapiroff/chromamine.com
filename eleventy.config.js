@@ -27,6 +27,8 @@ import {
     dateFormat,
     slugify,
     markdown as markdownFilter,
+    titleHtml,
+    titleText,
     pluralize,
     sortPostsByDate,
     getSEOExcerpt,
@@ -213,6 +215,8 @@ export default function(eleventyConfig) {
     eleventyConfig.addFilter("dateFormat", dateFormat)
     eleventyConfig.addFilter("slugify", slugify)
     eleventyConfig.addFilter("markdown", markdownFilter)
+    eleventyConfig.addFilter("titleHtml", titleHtml)
+    eleventyConfig.addFilter("titleText", titleText)
     eleventyConfig.addFilter("pluralize", pluralize)
     eleventyConfig.addFilter("sortPostsByDate", sortPostsByDate)
     eleventyConfig.addFilter("getSEOExcerpt", getSEOExcerpt)

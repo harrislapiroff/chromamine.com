@@ -1,6 +1,6 @@
 <h2 webc:root="override">
-    <a class="title-link" :href="href" @raw="title" webc:if="href"></a>
-    <span class="title-linkless" @raw="title" webc:else></span>
+    <a class="title-link" :href="href" @raw="titleHtml(title)" webc:if="href"></a>
+    <span class="title-linkless" @raw="titleHtml(title)" webc:else></span>
 </h2>
 
 <style webc:scoped="page-title">

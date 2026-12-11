@@ -1,6 +1,6 @@
 <a :href="post.url" webc:root="override">
     <div class="categories" @raw="post.categories.join(', ')"></div>
-    <h2 class="title" @raw="post.title"></h2>
+    <h2 class="title" @raw="titleHtml(post.title)"></h2>
     <time :datetime="post.date.toISOString()" @raw="dateFormat(post.date, '%B %d, %Y')"></time>
 </a>
 
