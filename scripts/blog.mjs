@@ -401,7 +401,9 @@ async function pushToButtondown(slug, { dryRun }) {
     const key = imageCacheKey(file)
     let url = state.images[key]
     if (!url) {
-      url = await client.uploadImage(await prepareImage(file))
+      const prepared = await prepareImage(file)
+      if (prepared.blank) throw new Error(`${path.relative(process.cwd(), file)} renders as a blank image; check its colours`)
+      url = await client.uploadImage(prepared)
       state.images[key] = url
       saveState(state)
       console.log(`Uploaded ${path.relative(process.cwd(), file)}`)

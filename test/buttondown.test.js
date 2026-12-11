@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'path'
+import os from 'os'
+import fs from 'fs'
+import sharp from 'sharp'
 
 import {
   DuplicateError,
@@ -17,7 +20,9 @@ import {
   finalizeBody,
   isPostEmail,
   planPush,
+  extractInlineSvgs,
   postUrl,
+  prepareImage,
   renderDanceCard,
   renderLiquid,
   rewriteUrls,
@@ -321,4 +326,57 @@ test('postUrl matches the site permalink, in UTC', () => {
 
 test('the subject drops markdown and curls quotes', () => {
   assert.equal(subjectFromTitle('The *Big* "Walk"'), 'The Big “Walk”')
+})
+
+/* Review fixes --------------------------------------------------------------- */
+
+test('URLs with spaces stay whole links and still resolve to local files', async () => {
+  const out = await render('{% button "Get" "/media/my-post/Clean Copy.shortcut" %}')
+  assert.equal(out.trim(), '**[Get](/media/my-post/Clean%20Copy.shortcut)**')
+  assert.equal(
+    rewriteUrls('[a](<../media/p/two words.pdf>)', { postDir: POST_DIR, postUrl: URL }),
+    '[a](<https://chromamine.com/2025/12/media/p/two%20words.pdf>)'
+  )
+})
+
+test('an email tagged as another post\'s never matches, even by subject', () => {
+  const other = { status: 'draft', subject: 'My Post', canonical_url: URL, metadata: { [METADATA_KEY]: 'other-post' } }
+  assert.ok(!isPostEmail(other, ID))
+})
+
+test('a stray backtick masks no more than its own paragraph', () => {
+  const md = 'Press the ` key.\n\n![photo](/media/p/a.jpg)\n\nUse `x`'
+  assert.deepEqual(collectLocalImages(md, POST_DIR), [path.join(SRC_DIR, 'media/p/a.jpg')])
+})
+
+test('a malformed percent escape is not a crash', () => {
+  assert.equal(rewriteUrls('[sale](/deals/50%off/)', { postDir: POST_DIR, postUrl: URL }), '[sale](https://chromamine.com/deals/50%off/)')
+})
+
+test('a container label goes on its own line before a block', () => {
+  assert.equal(convertExtensions(':::update\n## Later\ntext\n:::'), '> **Update:**\n>\n> ### Later\n> text')
+  assert.equal(convertExtensions(':::note\n- item\n:::'), '> **Note:**\n>\n> - item')
+})
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'bd-test-'))
+
+test('inline SVGs styled with CSS variables still draw', async () => {
+  const dir = tmp()
+  const md = extractInlineSvgs('<svg viewBox="0 0 10 10"><path d="M0 0L10 10" style="fill:none; stroke: var(--color-base); stroke-width: 2"/></svg>', dir)
+  const file = path.join(dir, fs.readdirSync(dir)[0])
+  assert.match(md, /^!\[\]\(file:/)
+  assert.doesNotMatch(fs.readFileSync(file, 'utf-8'), /var\(/)
+  assert.equal((await prepareImage(file)).blank, false)
+})
+
+test('an SVG that renders as nothing is flagged blank', async () => {
+  const dir = tmp()
+  extractInlineSvgs('<svg viewBox="0 0 10 10"><path d="M0 0L10 10" style="stroke: white"/></svg>', dir)
+  assert.equal((await prepareImage(path.join(dir, fs.readdirSync(dir)[0]))).blank, true)
+})
+
+test('transparent WebP stays PNG rather than going black as JPEG', async () => {
+  const file = path.join(tmp(), 'logo.webp')
+  await sharp({ create: { width: 4, height: 4, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).webp().toFile(file)
+  assert.equal((await prepareImage(file)).type, 'image/png')
 })

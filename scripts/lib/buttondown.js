@@ -112,13 +112,16 @@ function pairedTag(liquid, name, fn) {
   })
 }
 
+// A markdown link destination can't contain a space; a file name can.
+const linkTarget = (url) => String(url).replace(/ /g, '%20')
+
 // Markdown blocks need blank lines around them, wherever the tag sat.
 const block = (text) => `\n\n${text.trim()}\n\n`
 
 export function renderImage(slug, img) {
   if (!img || !img.src) throw new Error('{% image %} was given no image (check the frontmatter key)')
   const alt = String(img.alt ?? '').replace(/[[\]]/g, '\\$&')
-  const lines = [`![${alt}](/media/${slug}/${img.src})`]
+  const lines = [`![${alt}](${linkTarget(`/media/${slug}/${img.src}`)})`]
   if (img.caption) lines.push('', `_${String(img.caption).trim()}_`)
   return block(lines.join('\n'))
 }
@@ -130,7 +133,7 @@ export function renderImageGrid(content) {
 }
 
 export function renderButton(label, link) {
-  return block(`**[${label}](${link})**`)
+  return block(`**[${label}](${linkTarget(link)})**`)
 }
 
 // The 3D viewer needs JavaScript, which email doesn't have.
@@ -250,8 +253,15 @@ export function convertExtensions(markdown, { warn = () => {} } = {}) {
     // that relationship in the email, where the subject is the title.
     text = text.replace(HEADING, '#$1$2')
     if (container && container.first && text.trim()) {
-      if (container.label) text = `**${container.label}:** ${text}`
       container.first = false
+      if (container.label) {
+        // A heading, list, image, quote or HTML must start its own line.
+        if (/^\s*(#|[-*+]\s|\d+[.)]\s|!\[|>|<)/.test(text)) {
+          out.push(`> **${container.label}:**`, '>')
+        } else {
+          text = `**${container.label}:** ${text}`
+        }
+      }
     }
     out.push(container ? (text ? `> ${text}` : '>') : text)
   }
@@ -284,13 +294,17 @@ function stripCode(markdown) {
   const blank = (s) => s.replace(/[^\n]/g, ' ')
   return markdown
     .replace(/^(\s{0,3})(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1?\2[^\n]*$/gm, blank)
-    .replace(/(`+)[^`\n][\s\S]*?\1/g, blank)
+    // A code span can't cross a blank line, so a stray backtick in prose
+    // masks no more than its own paragraph.
+    .replace(/(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])+?\1(?!`)/g, blank)
 }
 
 // Every place a URL appears that might point at the site:
 //   ![alt](url)  [text](url)  [ref]: url  src="url"  href="url"
 const URL_PATTERNS = [
-  /(\]\(\s*<?)([^)\s>]+)/g,
+  /(\]\(\s*)([^<)\s][^)\s]*)/g,
+  // ](<url with spaces>)
+  /(\]\(\s*<)([^>\n]+)(?=>)/g,
   // (not footnote definitions, [^1]: which are prose)
   /^(\s{0,3}\[(?!\^)[^\]]+\]:\s*<?)(\S+?)(?=>?(?:\s|$))/gm,
   /(\b(?:src|href)\s*=\s*["'])([^"']+)/gi
@@ -304,7 +318,12 @@ const isExternal = (url) => /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url)
 export function sourcePathFor(url, postDir) {
   if (url.startsWith('file://')) return fileURLToPath(url)
   if (isExternal(url) || url.startsWith('#')) return null
-  const clean = decodeURI(url.split(/[?#]/)[0])
+  let clean
+  try {
+    clean = decodeURI(url.split(/[?#]/)[0])
+  } catch {
+    return null // a stray % (e.g. /deals/50%off/): not a path we can resolve
+  }
   const file = clean.startsWith('/') ? path.join(SRC_DIR, clean) : path.resolve(postDir, clean)
   return file.startsWith(SRC_DIR + path.sep) ? file : null
 }
@@ -368,6 +387,9 @@ export function rewriteUrls(markdown, { postDir, postUrl: url, siteUrl = SITE_UR
 /* Inline SVG
  * ------------------------------------------------------------------------- */
 
+// --color-base in light mode (src/static/styles/_variables.sass)
+const SVG_TEXT_COLOR = '#404040'
+
 // Email clients strip inline <svg>, so a diagram written straight into a post
 // would vanish. Write each one to a file and embed it as an image instead; it
 // is rasterized and uploaded with the rest.
@@ -380,6 +402,9 @@ export function extractInlineSvgs(markdown, dir = path.join(CACHE_DIR, 'svg')) {
     // HTML parsers forgive what an SVG renderer won't: attribute case and a
     // missing namespace.
     svg = svg.replace(/\bviewbox=/gi, 'viewBox=')
+    // The site's CSS variables mean nothing outside the page; without a value
+    // a stroke or fill disappears. Use the fallback, or the body text colour.
+    svg = svg.replace(/var\(\s*--[\w-]+\s*(?:,\s*([^()]+?))?\s*\)/g, (_, fallback) => fallback ?? SVG_TEXT_COLOR)
     if (!/\sxmlns=/.test(svg)) svg = svg.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"')
     const file = path.join(dir, crypto.createHash('sha256').update(svg).digest('hex').slice(0, 16) + '.svg')
     fs.mkdirSync(dir, { recursive: true })
@@ -425,7 +450,7 @@ export function finalizeBody({ markdown, postDir, url, imageUrls }) {
 // Wide enough for a 2x display in a ~600px email column, without shipping a
 // 24-megapixel original to every subscriber.
 export const EMAIL_IMAGE_WIDTH = 1400
-const PREP_VERSION = 1 // bump when the processing below changes
+const PREP_VERSION = 2 // bump when the processing below changes
 
 // Resize for email. sharp drops all metadata unless asked to keep it, so GPS
 // never leaves the machine; .rotate() bakes the EXIF orientation in first.
@@ -443,8 +468,16 @@ export async function prepareImage(file) {
     ? sharp(file, { density: 288 }).flatten({ background: '#fff' })
     : sharp(file).rotate()
   image.resize({ width: EMAIL_IMAGE_WIDTH, withoutEnlargement: true })
-  // Keep PNG (and rasterized SVG) as PNG for transparency and crisp graphics.
-  if (ext === '.png' || ext === '.svg') {
+  if (ext === '.svg') {
+    const buffer = await image.png().toBuffer()
+    // An all-white render means the drawing depended on page styles.
+    const { channels } = await sharp(buffer).stats()
+    const blank = channels.every((c) => c.min === c.max)
+    return { buffer, filename: `${name}.png`, type: 'image/png', blank }
+  }
+  // Keep PNG as PNG, and anything with transparency (WebP, AVIF) too: JPEG
+  // would flatten it onto black.
+  if (ext === '.png' || (await sharp(file).metadata()).hasAlpha) {
     return { buffer: await image.png().toBuffer(), filename: `${name}.png`, type: 'image/png' }
   }
   return { buffer: await image.jpeg({ quality: 82, mozjpeg: true }).toBuffer(), filename: `${name}.jpg`, type: 'image/jpeg' }
@@ -490,8 +523,10 @@ export const METADATA_KEY = 'chromamine_slug'
 // script stop, a missed one makes a duplicate.
 export function isPostEmail(email, { slug, url, subject }) {
   if (!email || email.status === 'deleted') return false
-  return email.metadata?.[METADATA_KEY] === slug ||
-    (Boolean(url) && email.canonical_url === url) ||
+  // Tagged as another post's: never this one's, whatever else matches.
+  const tagged = email.metadata?.[METADATA_KEY]
+  if (tagged) return tagged === slug
+  return (Boolean(url) && email.canonical_url === url) ||
     (Boolean(subject) && email.subject === subject)
 }
 
