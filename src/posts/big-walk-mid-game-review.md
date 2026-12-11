@@ -47,7 +47,7 @@ First of all, it is not a solo game.[^1] You *must* play *Big Walk* with other p
 
 Second of all, somewhat counterintuitively, you absolutely *must not* be physically in the same place as another player. And you must not text or voice chat with other players while you play the game. The game mediates all of your communication. In some ways it is a game *about* creative communication.
 
-[Game maker House House's intro video](https://www.youtube.com/watch?v=c_uvpWSlBV0) is a great overview. The premise is that you're exploring an island littered with puzzles. It’s a whimsical multiplayer *Myst*.[^2] Communication works much like it does in real life: When you are near someone, you hear them. When you are far, you don’t. In tunnels and valleys you can hear the indistinct echoes of people talking in the distance. It feels pleasantly natural.[^3]
+[Game maker House House's intro video](https://www.youtube.com/watch?v=c_uvpWSlBV0) is a great overview. The premise is that you're exploring an island littered with puzzles. It’s a whimsical multiplayer [*Myst*](https://en.wikipedia.org/wiki/Myst).[^2] Communication works much like it does in real life: When you are near someone, you hear them. When you are far, you don’t. In tunnels and valleys you can hear the indistinct echoes of people talking in the distance. It feels pleasantly natural.[^3]
 
 [^2]: And there are some elements of the game that seem to be direct references to its 90s ancestor, even if this particular embodiment of the form takes itself less seriously. 
 [^3]: One, somewhat frustrating, difference from reality is that you cannot simply *shout louder* to get someone to hear you from far away, alas.
