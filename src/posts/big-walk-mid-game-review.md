@@ -1,5 +1,5 @@
 ---
-title: A Mid-Game Review of and Reflection on "Big Walk"
+title: A Mid-Game Review of "Big Walk"
 date: 2026-12-11
 categories: [Life]
 tags: [games, friendship]
@@ -13,6 +13,9 @@ images:
     src: img-0140.jpg
     alt: Looking down from a blue and yellow chairlift high above a forest, the player's green hand holds the hand of a purple character sitting alongside.
     caption: Holding hands with [Emma](https://emmaazelborn.com) while riding the ski lift.
+  chat:
+    src: image.png
+    alt: A group chat called “Big Walkers,” where players compare notes after a session about riding the ski lift, seeing a big orb, and signaling each other with a laser. The last message reads “Clearly the solution is for all of us to learn morse code.”
   group:
     src: img-0044.jpg
     alt: Five characters pose at night, lit by a flashlight. Three hold up walkie-talkies and binoculars. A fourth lifts the fifth overhead, who holds a box with a glowing red number display.
@@ -61,7 +64,7 @@ The puzzles are challenging enough to be engaging without being frustrating. I d
 
 The game world itself doesn’t feature much language (though the tutorial room has written instructions) so we’ve developed our own language to describe objects and places in the game. Some terms are straightforward like “tower” and “ski lift” and some more unusual like “dog toy” (the game features no dogs).
 
-While my group is especially goal-oriented, *Big Walk* also presents aesthetic pleasures to encourage you to slow down, take in the sights, and have a casual conversation or two. Benches for two (with no purpose but to sit, as far as I know), beautiful sunsets and sunrises, even parts of the island that just play music.
+While my group is especially goal-oriented, *Big Walk* also presents aesthetic pleasures to encourage you to slow down, take in the sights, and have a casual conversation or two. Chairs overlooking the ocean (with no purpose but to sit and view, as far as I know), beautiful sunsets and sunrises, even parts of the island that just play music.
 
 {% image images.skilift %}
 
@@ -86,7 +89,11 @@ Here are my tips for playing *Big Walk* and coordinating a group:
 * You can play with as few as two, but I like playing with a lot of people! Our full group consists of nine players and on any given week six to eight of us are present. Not everyone participates in every puzzle (we often split up, purposefully or accidentally) but there’s a pleasant chaos to wandering around the island, running into friends all over.
 * Players don’t have to play every session. You can skip weeks. You can even join halfway through. You’ll miss some stuff, but it’s okay, there’s plenty of stuff.
 * Save data is stored on the host’s device, so the host has to play every session. Every time the host starts a session, they choose how many players will be online that day: 2+, 3+, or 4+. If you choose 4+, there *will* be puzzles that cannot be completed by fewer than four people! (So far we’ve always had at least 4 players, so I always choose 4+.)
-* I recommend keeping a group chat for communication between sessions. I’ve established some group chat rituals that make it feel more like a little community: every week I write a “Scoutmaster report” detailing things we did and discovered (and encourage people to chime in if they got separated and did different things). This keeps people who missed a session up to date and offers an opportunity for us to share our experience that week. I also share “photos” (screenshots) I took during our walk. At the end of each session I try to gather as many of the party as possible to take a “group photo” to share in the chat.
+* I recommend keeping a group chat for communication between sessions. I’ve established some group chat rituals that make it feel more like a little community: every week I write a “Scoutmaster report” detailing things we did and discovered (and encourage people to chime in if they got separated and did different things). This keeps people who missed a session up to date and offers an opportunity for us to share our experience that week.
+
+  {% image images.chat %}
+
+  I also share “photos” (screenshots) I took during our walk. At the end of each session I try to gather as many of the party as possible to take a “group photo” to share in the chat.
 
   {% image images.group %}
 
@@ -95,7 +102,7 @@ Here are my tips for playing *Big Walk* and coordinating a group:
 
 ***
 
-I am writing this review having not finished the game yet. I know it is a great game by virtue of the value it’s brought to my life each week. If it sticks the landing, that will just be the cherry on top. I’m glad my group is meting it out hour by hour over many weeks and I know I’ll be a little sad when the whole thing ends.[^5]
+I am writing this review having not finished the game yet. I know it is a great game by virtue of the value it’s brought to my life each week. If it sticks the landing, that will just be the cherry on top. I’m glad my group is taking it an hour at a time over many weeks and I know I’ll be a little sad when the whole thing ends.[^5]
 
 [^5]: And yet, much like life, I have a sneaking suspicion that that’s actually a necessary part of what gives each moment of it value. Still – I hope they make a sequel.
 
