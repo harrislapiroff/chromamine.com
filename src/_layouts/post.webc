@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="fediverse:creator" content="@harris@social.coop">
         <meta name="generator" :content="$data.eleventy.generator">
-        <title @text="$data.title"></title>
+        <title @text="titleText($data.title)"></title>
 
         <!--- Social previews.
         `og:image` is the post's own lead image when it has one, and a card
@@ -15,7 +15,7 @@
         that judgement is made. --->
         <meta property="og:type" content="article">
         <meta property="og:site_name" content="Harris Lapiroff">
-        <meta property="og:title" :content="$data.title">
+        <meta property="og:title" :content="titleText($data.title)">
         <meta property="og:url" :content="toAbsoluteUrl($data.page.url, $data.config.url)">
         <meta
             property="og:description"

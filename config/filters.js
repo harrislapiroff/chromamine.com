@@ -35,6 +35,27 @@ export const markdown = function (value) {
     return markdownIt(mdOptions).render(value)
 }
 
+// Titles get inline formatting and smart quotes only. Links and images are left
+// out because most titles are themselves set inside a link, and raw HTML is
+// escaped.
+const titleMd = markdownIt({ ...mdOptions, html: false })
+    .disable(['link', 'image', 'autolink'])
+
+/* A title as HTML, for showing on a page. */
+export const titleHtml = function (title) {
+    return titleMd.renderInline(String(title ?? ''))
+}
+
+/* A title as plain text, for places that can't hold markup: <title>, Open Graph
+ * tags and the feed. The formatting marks are dropped and the smart quotes kept.
+ */
+export const titleText = function (title) {
+    return titleMd.parseInline(String(title ?? ''), {})
+        .flatMap((token) => token.children)
+        .map((token) => token.type === 'softbreak' ? ' ' : token.content)
+        .join('')
+}
+
 // Posts flattened with their data and sorted newest first, for listing pages.
 //
 // This is a filter, not a value computed in a WebC page's <script webc:setup>,

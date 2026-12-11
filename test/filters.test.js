@@ -8,6 +8,8 @@ import {
   slugify,
   markdown,
   pluralize,
+  titleHtml,
+  titleText,
   getSEOExcerpt,
   getSEOImage
 } from '../config/filters.js'
@@ -105,4 +107,25 @@ test('getSEOImage prefers an explicit override', () => {
 
 test('getSEOImage returns undefined when there is no image', () => {
   assert.equal(getSEOImage('<body><p>No images here</p></body>'), undefined)
+})
+
+test('titleHtml renders inline markdown and smart quotes, without a paragraph', () => {
+  assert.equal(titleHtml('A *Big Walk* "review"'), 'A <em>Big Walk</em> “review”')
+  assert.equal(titleHtml('We\'re using `code`'), 'We’re using <code>code</code>')
+})
+
+test('titleHtml leaves block syntax, links and HTML as text', () => {
+  assert.equal(titleHtml('# 1. Title'), '# 1. Title')
+  assert.equal(titleHtml('[a](https://example.com)'), '[a](https://example.com)')
+  assert.equal(titleHtml('Thirty & <b>Eight</b>'), 'Thirty &amp; &lt;b&gt;Eight&lt;/b&gt;')
+})
+
+test('titleText drops the formatting but keeps the smart quotes', () => {
+  assert.equal(titleText('A **very** *Big Walk* "review"'), 'A very Big Walk “review”')
+  assert.equal(titleText('Use `code` & \\*stars\\*'), 'Use code & *stars*')
+})
+
+test('the title filters tolerate a missing title', () => {
+  assert.equal(titleHtml(undefined), '')
+  assert.equal(titleText(undefined), '')
 })
