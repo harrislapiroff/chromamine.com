@@ -1,6 +1,6 @@
 ---
 title: 'A Mid-Game Review of and Reflection on "Big Walk"'
-date: 2026-11-12
+date: 2026-12-11
 categories: []
 tags: []
 eleventyExcludeFromCollections: true
