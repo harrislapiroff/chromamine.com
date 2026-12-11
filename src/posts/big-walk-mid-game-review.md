@@ -22,11 +22,11 @@ images:
   whiteboard:
     src: img-0134.jpg
     alt: On a beach, a character holds up a whiteboard that reads “walk big go fun.” In the foreground, the player holds a yellow walkie-talkie.
-# xposts:
-#   - label: Mastodon
-#     url: TBD
-#   - label: Facebook
-#     url: TBD
+xposts:
+  - label: Mastodon
+    url: https://social.coop/@harris/117769258489883581
+  - label: Facebook
+    url: https://www.facebook.com/harrislap/posts/pfbid024SsBQoQxnK8xNoVnK6rrRmas9JDAEsC1cDhuZ4CrQ9HVpMERaiVnzQx1jfpNcA1Ml
 ---
 
 My very brief review of *Big Walk* goes something like this:
@@ -72,7 +72,7 @@ While my group is especially goal-oriented, *Big Walk* also presents aesthetic p
 
 My group is made up of friends and acquaintances from diverse parts of my life: my partner, her friend and her sister, an old friend from my DC days and one of his friends, friends from college, friends from contra dance, etc. Some of these people are my closest inner circle and some I’ve never even met in person! And it is *a joy* every week to convene with them, explore an island, and collaborate on puzzles together. I’d even say I’ve grown closer to the ones I knew and gotten to know a bit the ones I didn’t.
 
-Earlier this year when I was having a *particularly bad* week, our *Big Walk* session was the activity that cheered me the most and made me feel most connected to the world outside my living room – which is remarkable considering that it doesn’t involve any in-person human connection or even leaving my living room! I’m not the only one who has felt it. Daniel wrote to our group chat this week:
+Earlier this year when I was having a *particularly bad* week, our *Big Walk* session was the activity that cheered me the most and made me feel most connected to the world outside my living room – which is remarkable considering that it doesn’t involve any in-person human connection or even leaving my living room! I’m not the only one who has felt it. Raine wrote to our group chat this week:
 
 > This game (which is to say, you all) got me through one of the most difficult/lonely months of my life and eased the transition to living in a new state.
 > 
