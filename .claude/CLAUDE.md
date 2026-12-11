@@ -39,6 +39,15 @@ npm run blog publish <slug> [--mastodon <url>] [--facebook <url>]
 # ctrl-cmd-v in markdown files.
 npm run blog image <post> [files...] [--line <n>]
 
+# Create or update a Buttondown DRAFT of a post (never sends). Renders the
+# post's Liquid shortcodes and markdown extensions to plain markdown, uploads
+# its images, and links everything else to chromamine.com. Needs
+# BUTTONDOWN_API_KEY in .env. --dry-run prints the markdown with no network.
+# One email per post: each draft is tagged with metadata.chromamine_slug, and a
+# push updates that draft (or refuses if the post was already sent) rather than
+# creating another. Image uploads are cached in .cache/buttondown/state.json.
+npm run blog buttondown <slug> [--dry-run]
+
 # Extract all unique dances from events to create a reference file
 npm run dance extract-dances
 ```

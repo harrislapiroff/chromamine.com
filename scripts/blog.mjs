@@ -34,6 +34,16 @@ import {
   uniqueFilename
 } from './lib/media.js'
 import { exiftoolVersion, findLocation, stripLocation } from './lib/location.js'
+import {
+  convertPost,
+  createClient,
+  finalizeBody,
+  imageCacheKey,
+  loadState,
+  planPush,
+  prepareImage,
+  saveState
+} from './lib/buttondown.js'
 import { format } from 'date-fns'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -342,6 +352,86 @@ HEIC, TIFF and raw files are converted to JPEG; GPS metadata is stripped.`)
     }
     if (error) fail(error.message)
   })
+
+program.command('buttondown <slug>')
+  .description('Create or update the Buttondown DRAFT for a post. Never sends, never duplicates.')
+  .option('-n, --dry-run', 'print the converted markdown; touch nothing')
+  .action(async (slug, { dryRun }) => {
+    try {
+      await pushToButtondown(assertSafeSlug(slug), { dryRun })
+    } catch (err) {
+      fail(err.message)
+    }
+  })
+
+async function pushToButtondown(slug, { dryRun }) {
+  const filepath = findPost(slug)
+  if (!filepath) throw new Error(`No post found with the slug "${slug}"`)
+  if (path.extname(filepath) !== '.md') {
+    throw new Error(`Only markdown posts can go to Buttondown; ${path.basename(filepath)} is not one`)
+  }
+
+  const { data, content } = readContentFile(filepath)
+  const warnings = []
+  const post = await convertPost({ slug, filepath, data, content, warn: (msg) => warnings.push(msg) })
+
+  if (dryRun) {
+    const local = new Map(post.images.map((file) => [file, `file://${file}`]))
+    console.log(`Subject: ${post.subject}\nCanonical URL: ${post.url}\n`)
+    console.log(finalizeBody({ ...post, imageUrls: local }))
+    warnings.forEach((msg) => console.warn(`Warning: ${msg}`))
+    console.warn(`(dry run: ${post.images.length} image(s) would be uploaded; nothing was sent to Buttondown)`)
+    return
+  }
+
+  const { default: dotenv } = await import('dotenv')
+  dotenv.config({ quiet: true })
+  const client = createClient({ apiKey: process.env.BUTTONDOWN_API_KEY })
+  const identity = { slug, url: post.url, subject: post.subject }
+
+  // Decide create-or-update first, from Buttondown's own list of emails, so a
+  // push that is going to be refused doesn't upload anything.
+  const plan = planPush(await client.findPostEmails(identity), slug)
+
+  // Upload images, re-using any already uploaded with the same content.
+  const state = loadState()
+  const imageUrls = new Map()
+  for (const file of post.images) {
+    if (!fs.existsSync(file)) throw new Error(`Image not found: ${path.relative(process.cwd(), file)}`)
+    const key = imageCacheKey(file)
+    let url = state.images[key]
+    if (!url) {
+      const prepared = await prepareImage(file)
+      if (prepared.blank) throw new Error(`${path.relative(process.cwd(), file)} renders as a blank image; check its colours`)
+      url = await client.uploadImage(prepared)
+      state.images[key] = url
+      saveState(state)
+      console.log(`Uploaded ${path.relative(process.cwd(), file)}`)
+    }
+    imageUrls.set(file, url)
+  }
+
+  const draft = { ...identity, body: finalizeBody({ ...post, imageUrls }), canonicalUrl: post.url }
+
+  if (plan.action === 'update') {
+    const { email, changed } = await client.updateDraft(plan.id, draft)
+    console.log(changed ? `Updated draft ${email.id}` : `Draft ${email.id} is already up to date`)
+  } else {
+    const email = await client.createDraft(draft)
+    console.log(`Created draft ${email.id}`)
+    // Two pushes run at once could both have found nothing; say so if they did.
+    const matches = await client.findPostEmails(identity)
+    if (matches.length > 1) {
+      console.warn(`Warning: "${slug}" now has ${matches.length} emails (${matches.map((e) => e.id).join(', ')}); delete the extras in Buttondown`)
+    }
+  }
+
+  warnings.forEach((msg) => console.warn(`Warning: ${msg}`))
+  if (data.eleventyExcludeFromCollections) {
+    console.warn(`Note: this post is still a draft, so links to ${post.url} won't work until it's published.`)
+  }
+  console.log('It is waiting in your Buttondown drafts. It has NOT been sent.')
+}
 
 // Split a file into [frontmatter, rest] so edits stay inside the frontmatter
 // block. Returns null when the file has no frontmatter.
