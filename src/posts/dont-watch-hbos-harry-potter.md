@@ -3,11 +3,11 @@ title: Don't Watch HBO's Harry Potter
 date: 2026-12-25
 categories: [Miscellany]
 tags: [politics]
-# xposts:
-#   - label: Mastodon
-#     url: TBD
-#   - label: Facebook
-#     url: TBD
+xposts:
+  - label: Mastodon
+    url: https://social.coop/@harris/117845359266772516
+  - label: Facebook
+    url: https://www.facebook.com/harrislap/posts/pfbid0fC26DtCMbmqxrAdrpok36JJ9BMw3YdZJa99UcmJFCUbnk7ueAJfdScgZ2LHKzQ5Fl
 ---
 
 I cancelled my HBO subscription this month in protest of their ongoing work with JK Rowling.[^1] Their new *Harry Potter* adaptation premieres today.
